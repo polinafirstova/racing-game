@@ -1,5 +1,5 @@
 import { User } from "lucide-react";
-import type { GameSettings } from "../../types/game";
+import type { GameSettings } from "../../types";
 import { formatTime } from "../../utils/format";
 import Button from "../ui/Button";
 

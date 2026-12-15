@@ -1,5 +1,5 @@
-import { Flame, Gem, Mountain, Star, Sun, TreePine } from "lucide-react";
-import type { GameResult } from "../../types/game";
+import { SPRITES } from "../../config/sprites";
+import type { GameResult } from "../../types";
 import Button from "../ui/Button";
 import type { StatItem } from "../ui/StatTable";
 import StatTable from "../ui/StatTable";
@@ -19,15 +19,15 @@ export default function EndScreen({ result, onRestart }: EndScreenProps) {
   const isWin = result.outcome === "win";
 
   const bonusItems: StatItem[] = [
-    { icon: Star, value: result.stats.collected.star },
-    { icon: Gem, value: result.stats.collected.gem },
-    { icon: Sun, value: result.stats.collected.sun },
+    { iconSrc: SPRITES.star, value: result.stats.collected.star },
+    { iconSrc: SPRITES.gem, value: result.stats.collected.gem },
+    { iconSrc: SPRITES.sun, value: result.stats.collected.sun },
   ];
 
   const obstacleItems: StatItem[] = [
-    { icon: Mountain, value: result.stats.hit.rock },
-    { icon: Flame, value: result.stats.hit.fire },
-    { icon: TreePine, value: result.stats.hit.log },
+    { iconSrc: SPRITES.rock, value: result.stats.hit.rock },
+    { iconSrc: SPRITES.fire, value: result.stats.hit.fire },
+    { iconSrc: SPRITES.tree, value: result.stats.hit.tree },
   ];
 
   return (

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DEFAULTS, VALIDATION } from "../../config/validation";
-import type { GameSettings } from "../../types/game";
+import type { GameSettings } from "../../types";
 import {
   validateIntInRange,
   validateName,

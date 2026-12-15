@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <g stroke="#1e293b" stroke-width="4" stroke-linecap="round">
+    <line x1="32" y1="18.5" x2="32" y2="6"/>
+    <line x1="41.5" y1="22.5" x2="50.2" y2="13.8"/>
+    <line x1="45.5" y1="32" x2="58" y2="32"/>
+    <line x1="41.5" y1="41.5" x2="50.2" y2="50.2"/>
+    <line x1="32" y1="45.5" x2="32" y2="58"/>
+    <line x1="22.5" y1="41.5" x2="13.8" y2="50.2"/>
+    <line x1="18.5" y1="32" x2="6" y2="32"/>
+    <line x1="22.5" y1="22.5" x2="13.8" y2="13.8"/>
+  </g>
+  <g stroke="#fbbf24" stroke-width="2" stroke-linecap="round">
+    <line x1="32" y1="18.5" x2="32" y2="6"/>
+    <line x1="41.5" y1="22.5" x2="50.2" y2="13.8"/>
+    <line x1="45.5" y1="32" x2="58" y2="32"/>
+    <line x1="41.5" y1="41.5" x2="50.2" y2="50.2"/>
+    <line x1="32" y1="45.5" x2="32" y2="58"/>
+    <line x1="22.5" y1="41.5" x2="13.8" y2="50.2"/>
+    <line x1="18.5" y1="32" x2="6" y2="32"/>
+    <line x1="22.5" y1="22.5" x2="13.8" y2="13.8"/>
+  </g>
+
+  <circle cx="32" cy="32" r="13.5" fill="#fbbf24" stroke="#1e293b" stroke-width="1.6"/>
+  <path d="M25.5 29 Q27.5 23.5 33 22" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M36 39 Q39 37.5 40.5 35" stroke="#f59e0b" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+</svg>

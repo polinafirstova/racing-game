@@ -2,7 +2,7 @@ import { useState } from "react";
 import EndScreen from "./components/screens/EndScreen";
 import GameScreen from "./components/screens/GameScreen";
 import StartScreen from "./components/screens/StartScreen";
-import type { GameResult, GameSettings, Screen } from "./types/game";
+import type { GameResult, GameSettings, Screen } from "./types";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("start");
@@ -28,7 +28,7 @@ export default function App() {
       targetBonuses: settings.targetBonuses,
       stats: {
         collected: { star: 0, gem: 0, sun: 0 },
-        hit: { rock: 0, fire: 0, log: 0 },
+        hit: { rock: 0, fire: 0, tree: 0 },
       },
     });
     setScreen("end");
