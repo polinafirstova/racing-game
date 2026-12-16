@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# Гонки
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Браузерная 2D-игра: управляй машиной, уворачивайся от препятствий и собирай бонусы.
 
-Currently, two official plugins are available:
+## Стек
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + TypeScript
+- Vite
+- Tailwind CSS v4
 
-## React Compiler
+## Запуск локально
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Откройте [http://localhost:5173](http://localhost:5173).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Правила
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Победа: собрать нужное количество бонусов до конца таймера;
+- Поражение: закончились жизни или вышло время;
+- Столкновение с препятствием: −1 жизнь.
 
-```
+### Управление
+
+- ← / → или A / D — движение машины;
+- Пробел — пауза / продолжить;
+- Enter на стартовом экране — начать игру (если поля валидны).
+
+### Бонусы (+1 к количеству бонусов)
+
+- Звезда +10;
+- Алмаз +25;
+- Солнце +50.
+
+### Препятствия (каждое −1 жизнь)
+
+- Камень;
+- Огонь;
+- Дерево.
+
+### Тестовый режим
+
+Введите имя tester (регистр не важен) на стартовом экране:
+
+- Таймер не идет (вместо него секундомер);
+- Жизни бесконечны;
+- Победа/поражение не наступают;
+- Выход — через паузу → «Завершить игру».
