@@ -6,6 +6,7 @@ import {
   validateName,
   validateTimer,
 } from "../../utils/validation";
+import HelpPopover from "../game/HelpPopover";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import NumberInput from "../ui/NumberInput";
@@ -39,7 +40,9 @@ export default function StartScreen({ onStart }: StartScreenProps) {
   const isValid = !nameError && !bonusesError && !livesError && !timerError;
 
   const handleStart = () => {
-    if (!isValid) return;
+    if (!isValid) {
+      return;
+    }
     onStart({
       playerName: playerName.trim(),
       targetBonuses: Number(targetBonuses),
@@ -48,14 +51,31 @@ export default function StartScreen({ onStart }: StartScreenProps) {
     });
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleStart();
+  };
+
+  const handleReset = () => {
+    setPlayerName(DEFAULTS.playerName);
+    setTargetBonuses(DEFAULTS.targetBonuses);
+    setLives(DEFAULTS.lives);
+    setTimerMinutes(DEFAULTS.timerMinutes);
+    setTimerSeconds(DEFAULTS.timerSeconds);
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-900 text-slate-100 p-4">
-      <div className="w-full max-w-md bg-slate-800 rounded-2xl shadow-xl p-8 space-y-6">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-md bg-slate-800 rounded-2xl shadow-xl p-8 space-y-6"
+      >
         <h1 className="text-3xl font-bold text-center text-emerald-400">
           Гонки
         </h1>
-        <p className="text-center text-slate-400 text-sm">
+        <p className="text-center text-slate-400 text-sm flex items-center justify-center gap-2">
           Уворачивайся от препятствий и собирай бонусы
+          <HelpPopover />
         </p>
 
         <div className="space-y-4">
@@ -112,10 +132,20 @@ export default function StartScreen({ onStart }: StartScreenProps) {
           </div>
         </div>
 
-        <Button onClick={handleStart} disabled={!isValid} className="w-full">
-          Начать игру
-        </Button>
-      </div>
+        <div className="flex gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleReset}
+            className="flex-1"
+          >
+            Сбросить
+          </Button>
+          <Button type="submit" disabled={!isValid} className="flex-1">
+            Начать игру
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

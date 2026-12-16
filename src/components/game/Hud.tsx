@@ -12,6 +12,7 @@ interface HudProps {
   score: number;
   livesLeft: number;
   onPause: () => void;
+  onHelp: () => void;
 }
 
 export default function Hud({
@@ -22,6 +23,7 @@ export default function Hud({
   score,
   livesLeft,
   onPause,
+  onHelp,
 }: HudProps) {
   const testMode = isTestMode(settings.playerName);
   const timeValue = testMode ? elapsed : timerSecondsLeft;
@@ -38,6 +40,14 @@ export default function Hud({
           className="py-1.5 px-3 text-sm"
         >
           Пауза
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={onHelp}
+          className="py-1.5 px-3 text-sm"
+          aria-label="Правила и управление"
+        >
+          ?
         </Button>
       </div>
 

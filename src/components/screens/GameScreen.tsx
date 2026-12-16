@@ -17,6 +17,7 @@ import { resetSpawnCounter } from "../../utils/spawn";
 import { isTestMode } from "../../utils/testMode";
 import GameField from "../game/GameField";
 import GameOverlay from "../game/GameOverlay";
+import HelpPanel from "../game/HelpPanel";
 import HitEffect from "../game/HitEffect";
 import Hud from "../game/Hud";
 import Button from "../ui/Button";
@@ -30,6 +31,7 @@ interface GameScreenProps {
 export default function GameScreen({ settings, onFinish }: GameScreenProps) {
   const testMode = isTestMode(settings.playerName);
   const [paused, setPaused] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [intro, setIntro] = useState(testMode);
   const [hitFlash, setHitFlash] = useState(false);
   const hitFlashTimerRef = useRef(0);
@@ -73,7 +75,7 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
   };
 
   useGameLoop((dt) => {
-    if (paused || intro) {
+    if (paused || intro || helpOpen) {
       return;
     }
     if (stepFinish(dt)) {
@@ -149,6 +151,7 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
 
   const handleManualFinish = () => {
     setPaused(false);
+    setHelpOpen(false);
     finishGame(makeResult("aborted", "aborted"));
   };
 
@@ -162,6 +165,7 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
         score={game.score}
         livesLeft={game.livesLeft}
         onPause={() => setPaused(true)}
+        onHelp={() => setHelpOpen(true)}
       />
 
       <GameField objects={game.objects} carX={game.carX} fieldRef={fieldRef} />
@@ -178,13 +182,27 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
       )}
       {finishOverlay && <GameOverlay variant={finishOverlay.outcome} />}
 
-      {paused && (
+      {helpOpen && (
+        <Modal title="Правила и управление">
+          <div className="max-h-[70vh] overflow-y-auto">
+            <HelpPanel compact />
+          </div>
+          <Button onClick={() => setHelpOpen(false)} className="w-full">
+            Понятно
+          </Button>
+        </Modal>
+      )}
+
+      {paused && !helpOpen && (
         <Modal title="Пауза">
           <div className="flex flex-col gap-2">
             <Button onClick={() => setPaused(false)}>Продолжить</Button>
             <Button variant="secondary" onClick={handleManualFinish}>
               Завершить игру
             </Button>
+          </div>
+          <div className="max-h-[40vh] overflow-y-auto">
+            <HelpPanel compact />
           </div>
         </Modal>
       )}
