@@ -1,8 +1,14 @@
-import type { GameResult, GameSettings, ResultSnapshot } from "../types";
+import type {
+  EndOutcome,
+  EndReason,
+  GameResult,
+  GameSettings,
+  ResultSnapshot,
+} from "../types";
 
 export function buildGameResult(
-  outcome: "win" | "lose",
-  reason: GameResult["reason"],
+  outcome: EndOutcome,
+  reason: EndReason,
   settings: GameSettings,
   snapshot: ResultSnapshot,
 ): GameResult {

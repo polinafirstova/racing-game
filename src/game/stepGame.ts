@@ -13,6 +13,7 @@ export function stepGame({
   targetBonuses,
 }: StepGameParams): GameStepResult {
   const elapsed = snapshot.elapsed + dt;
+  const timerSecondsLeft = Math.max(0, snapshot.timerSecondsLeft - dt);
   const fallSpeed =
     GAME_CONFIG.baseFallSpeed + GAME_CONFIG.fallSpeedGrowth * elapsed;
 
@@ -36,6 +37,7 @@ export function stepGame({
     hitObstacle: objectsResult.hitObstacle,
     bonusesGoalReached: objectsResult.bonusesGoalReached,
     livesLost: false,
+    timeOut: timerSecondsLeft <= 0,
   };
 
   let livesLeft = snapshot.livesLeft;
@@ -44,6 +46,7 @@ export function stepGame({
       snapshot: {
         ...snapshot,
         elapsed,
+        timerSecondsLeft,
         carX,
         fallSpeed,
         objects,
@@ -80,6 +83,7 @@ export function stepGame({
   return {
     snapshot: {
       elapsed,
+      timerSecondsLeft,
       carX,
       fallSpeed,
       objects,

@@ -1,6 +1,11 @@
 import type { BonusType, ObstacleType } from "./objects";
 
-export type EndReason = "bonuses-collected" | "lives-lost" | "time-out";
+export type EndReason =
+  | "bonuses-collected"
+  | "lives-lost"
+  | "time-out"
+  | "aborted";
+export type EndOutcome = "win" | "lose" | "aborted";
 
 export interface GameStats {
   collected: Record<BonusType, number>;
@@ -8,7 +13,7 @@ export interface GameStats {
 }
 
 export interface GameResult {
-  outcome: "win" | "lose";
+  outcome: EndOutcome;
   reason: EndReason;
   playerName: string;
   score: number;

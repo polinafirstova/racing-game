@@ -7,7 +7,12 @@ import { useGameLoop } from "../../hooks/useGameLoop";
 import { useGameState } from "../../hooks/useGameState";
 import { useHitPause } from "../../hooks/useHitPause";
 import { useKeyboard } from "../../hooks/useKeyboard";
-import type { GameResult, GameSettings } from "../../types";
+import type {
+  EndOutcome,
+  EndReason,
+  GameResult,
+  GameSettings,
+} from "../../types";
 import { resetSpawnCounter } from "../../utils/spawn";
 import FinishOverlay from "../game/FinishOverlay";
 import GameField from "../game/GameField";
@@ -45,10 +50,7 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const makeResult = (
-    outcome: "win" | "lose",
-    reason: GameResult["reason"],
-  ) => {
+  const makeResult = (outcome: EndOutcome, reason: EndReason) => {
     const snap = game.snapshotRef.current;
     return buildGameResult(outcome, reason, settings, {
       score: snap.score,
@@ -102,6 +104,11 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
       return;
     }
 
+    if (result.events.timeOut) {
+      finishGame(makeResult("lose", "time-out"));
+      return;
+    }
+
     if (result.events.hitObstacle) {
       if (result.events.livesLost && result.snapshot.livesLeft <= 0) {
         startHitPause(() => {
@@ -116,14 +123,14 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
 
   const handleManualFinish = () => {
     setPaused(false);
-    finishGame(makeResult("lose", "time-out"));
+    finishGame(makeResult("aborted", "aborted"));
   };
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col p-4 gap-4">
       <Hud
         settings={settings}
-        timerSecondsLeft={settings.timerSeconds}
+        timerSecondsLeft={game.timerSecondsLeft}
         bonusesCollected={game.bonusesCollected}
         score={game.score}
         livesLeft={game.livesLeft}

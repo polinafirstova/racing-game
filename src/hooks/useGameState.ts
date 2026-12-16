@@ -8,6 +8,9 @@ export function useGameState(settings: GameSettings) {
   const [bonusesCollected, setBonusesCollected] = useState(0);
   const [score, setScore] = useState(0);
   const [livesLeft, setLivesLeft] = useState(settings.lives);
+  const [timerSecondsLeft, setTimerSecondsLeft] = useState(
+    settings.timerSeconds,
+  );
 
   const snapshotRef = useRef<GameSnapshot>({
     elapsed: 0,
@@ -23,6 +26,7 @@ export function useGameState(settings: GameSettings) {
     bonusSpawnTimer: 0,
     obstacleSpawnTimer: GAME_CONFIG.obstacleSpawnBaseMs * 0.5,
     livesLeft: settings.lives,
+    timerSecondsLeft: settings.timerSeconds,
   });
 
   const commit = (snap: GameSnapshot) => {
@@ -32,6 +36,7 @@ export function useGameState(settings: GameSettings) {
     setBonusesCollected(snap.bonusesCollected);
     setScore(snap.score);
     setLivesLeft(snap.livesLeft);
+    setTimerSecondsLeft(snap.timerSecondsLeft);
   };
 
   const resetAfterHit = () => {
@@ -52,5 +57,6 @@ export function useGameState(settings: GameSettings) {
     bonusesCollected,
     score,
     livesLeft,
+    timerSecondsLeft,
   };
 }

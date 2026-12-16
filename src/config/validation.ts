@@ -20,6 +20,6 @@ export const DEFAULTS: {
   playerName: "Игрок",
   targetBonuses: "10",
   lives: "3",
-  timerMinutes: "1",
-  timerSeconds: "0",
+  timerMinutes: "0",
+  timerSeconds: "30",
 };

@@ -10,7 +10,7 @@ export const GAME_CONFIG = {
   spawnIntervalRandomMin: 0.9,
   spawnIntervalRandomMax: 1.1,
 
-  baseFallSpeed: 26,
+  baseFallSpeed: 32,
   fallSpeedGrowth: 0.32,
 
   objectSize: 10,
@@ -26,7 +26,7 @@ export const GAME_CONFIG = {
   spawnCheckZoneY: 35,
 
   carStartX: 50,
-  carSpeedBase: 48,
+  carSpeedBase: 28,
   carSpeedGrowth: 0.28,
   carMinX: 6,
   carMaxX: 94,

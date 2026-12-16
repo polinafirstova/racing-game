@@ -13,10 +13,25 @@ const REASON_LABELS: Record<GameResult["reason"], string> = {
   "bonuses-collected": "Собрано нужное количество бонусов",
   "lives-lost": "Закончились жизни",
   "time-out": "Вышло время",
+  aborted: "Игра прервана",
 };
 
 export default function EndScreen({ result, onRestart }: EndScreenProps) {
   const isWin = result.outcome === "win";
+  const isLose = result.outcome === "lose";
+  const isAborted = result.outcome === "aborted";
+
+  const headerText = isWin
+    ? "Победа!"
+    : isLose
+      ? "Поражение"
+      : "Игра завершена";
+
+  const headerClass = isWin
+    ? "text-emerald-400"
+    : isLose
+      ? "text-red-400"
+      : "text-slate-300";
 
   const bonusItems: StatItem[] = [
     { iconSrc: SPRITES.star, value: result.stats.collected.star },
@@ -34,17 +49,14 @@ export default function EndScreen({ result, onRestart }: EndScreenProps) {
     <div className="min-h-screen flex items-center justify-center bg-slate-900 text-slate-100 p-4">
       <div className="w-full max-w-md bg-slate-800 rounded-2xl shadow-xl p-8 space-y-6">
         <div className="text-center space-y-2">
-          <h1
-            className={[
-              "text-3xl font-bold",
-              isWin ? "text-emerald-400" : "text-red-400",
-            ].join(" ")}
-          >
-            {isWin ? "Победа!" : "Поражение"}
+          <h1 className={["text-3xl font-bold", headerClass].join(" ")}>
+            {headerText}
           </h1>
-          <p className="text-slate-400 text-sm">
-            {REASON_LABELS[result.reason]}
-          </p>
+          {!isAborted && (
+            <p className="text-slate-400 text-sm">
+              {REASON_LABELS[result.reason]}
+            </p>
+          )}
         </div>
 
         <div className="text-center space-y-1">

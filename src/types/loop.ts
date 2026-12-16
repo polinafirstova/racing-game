@@ -12,12 +12,14 @@ export interface GameSnapshot {
   bonusSpawnTimer: number;
   obstacleSpawnTimer: number;
   livesLeft: number;
+  timerSecondsLeft: number;
 }
 
 export interface GameStepEvents {
   hitObstacle: boolean;
   bonusesGoalReached: boolean;
   livesLost: boolean;
+  timeOut: boolean;
 }
 
 export interface GameStepResult {
