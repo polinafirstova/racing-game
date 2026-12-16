@@ -1,1 +1,79 @@
 @import "tailwindcss";
+
+.hit-heart-left {
+  animation: heart-left 900ms ease-out forwards;
+}
+.hit-heart-right {
+  animation: heart-right 900ms ease-out forwards;
+}
+.hit-minus {
+  opacity: 0;
+  animation: hit-minus 900ms ease-out forwards;
+  animation-delay: 150ms;
+}
+
+@keyframes heart-left {
+  0% {
+    transform: translateX(-3px) rotate(0deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translateX(-34px) rotate(-20deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-56px) rotate(-34deg);
+    opacity: 0;
+  }
+}
+@keyframes heart-right {
+  0% {
+    transform: translateX(3px) rotate(0deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translateX(34px) rotate(20deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(56px) rotate(34deg);
+    opacity: 0;
+  }
+}
+@keyframes hit-minus {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45) translateY(-12px);
+  }
+}
+
+.finish-text {
+  animation: finish-pop 1200ms ease-out forwards;
+  text-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+@keyframes finish-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}

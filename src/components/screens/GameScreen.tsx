@@ -1,159 +1,144 @@
 import { useEffect, useRef, useState } from "react";
-import { GAME_CONFIG } from "../../config/game";
+import { buildGameResult } from "../../game/buildResult";
+import { stepGame } from "../../game/stepGame";
+import { useElementSize } from "../../hooks/useElementSize";
+import { useGameFinish } from "../../hooks/useGameFinish";
 import { useGameLoop } from "../../hooks/useGameLoop";
+import { useGameState } from "../../hooks/useGameState";
+import { useHitPause } from "../../hooks/useHitPause";
 import { useKeyboard } from "../../hooks/useKeyboard";
-import type { GameObject, GameSettings } from "../../types";
-import {
-  createGameObject,
-  pickBonusType,
-  pickObstacleType,
-  resetSpawnCounter,
-} from "../../utils/spawn";
+import type { GameResult, GameSettings } from "../../types";
+import { resetSpawnCounter } from "../../utils/spawn";
+import FinishOverlay from "../game/FinishOverlay";
 import GameField from "../game/GameField";
+import HitEffect from "../game/HitEffect";
 import Hud from "../game/Hud";
 import Button from "../ui/Button";
 import Modal from "../ui/Modal";
 
 interface GameScreenProps {
   settings: GameSettings;
-  onFinish: () => void;
+  onFinish: (result: GameResult) => void;
 }
 
 export default function GameScreen({ settings, onFinish }: GameScreenProps) {
   const [paused, setPaused] = useState(false);
-  const [objects, setObjects] = useState<GameObject[]>([]);
-  const [carX, setCarX] = useState<number>(GAME_CONFIG.carStartX);
-  const [timerSecondsLeft] = useState(settings.timerSeconds);
-  const [bonusesCollected] = useState(0);
-  const [score] = useState(0);
-  const [livesLeft] = useState(settings.lives);
-
-  const objectsRef = useRef<GameObject[]>([]);
-  const carXRef = useRef<number>(GAME_CONFIG.carStartX);
-  const bonusSpawnTimerRef = useRef<number>(0);
-  const obstacleSpawnTimerRef = useRef<number>(
-    GAME_CONFIG.obstacleSpawnBaseMs * 0.5,
-  );
-  const fallSpeedRef = useRef<number>(GAME_CONFIG.baseFallSpeed);
-  const elapsedRef = useRef<number>(0);
+  const [fieldRef, fieldSize] = useElementSize<HTMLDivElement>();
   const keysRef = useKeyboard();
+  const game = useGameState(settings);
+  const { hitEffect, startHitPause, stepHitPause } = useHitPause();
+  const { finishOverlay, finishGame, stepFinish } = useGameFinish(onFinish);
+  const goalReachedRef = useRef(false);
 
   useEffect(() => {
     resetSpawnCounter();
   }, []);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.code === "Space") {
         e.preventDefault();
-        setPaused((prev) => !prev);
+        setPaused((p) => !p);
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  const makeResult = (
+    outcome: "win" | "lose",
+    reason: GameResult["reason"],
+  ) => {
+    const snap = game.snapshotRef.current;
+    return buildGameResult(outcome, reason, settings, {
+      score: snap.score,
+      bonusesCollected: snap.bonusesCollected,
+      stats: snap.stats,
+    });
+  };
 
   useGameLoop((dt) => {
     if (paused) {
       return;
     }
-
-    elapsedRef.current += dt;
-
-    const carSpeed =
-      GAME_CONFIG.carSpeedBase +
-      GAME_CONFIG.carSpeedGrowth * elapsedRef.current;
-
-    let deltaX = 0;
-    if (keysRef.current.left) {
-      deltaX -= carSpeed * dt;
+    if (stepFinish(dt)) {
+      return;
     }
-    if (keysRef.current.right) {
-      deltaX += carSpeed * dt;
-    }
-    if (deltaX !== 0) {
-      carXRef.current = Math.min(
-        GAME_CONFIG.carMaxX,
-        Math.max(GAME_CONFIG.carMinX, carXRef.current + deltaX),
-      );
-      setCarX(carXRef.current);
+    if (stepHitPause(dt)) {
+      return;
     }
 
-    fallSpeedRef.current =
-      GAME_CONFIG.baseFallSpeed +
-      GAME_CONFIG.fallSpeedGrowth * elapsedRef.current;
+    if (goalReachedRef.current) {
+      const result = stepGame({
+        snapshot: game.snapshotRef.current,
+        dt,
+        fieldW: fieldSize.width,
+        fieldH: fieldSize.height,
+        keys: { left: false, right: false },
+        targetBonuses: settings.targetBonuses,
+      });
+      game.commit(result.snapshot);
 
-    const speed = fallSpeedRef.current;
-    objectsRef.current = objectsRef.current
-      .map((obj) => ({ ...obj, y: obj.y + speed * dt }))
-      .filter((obj) => obj.y < 100 + obj.size);
-
-    const randomFactor = () =>
-      GAME_CONFIG.spawnIntervalRandomMin +
-      Math.random() *
-        (GAME_CONFIG.spawnIntervalRandomMax -
-          GAME_CONFIG.spawnIntervalRandomMin);
-
-    let bonusSpawnedThisFrame = false;
-
-    // Бонусы
-    bonusSpawnTimerRef.current -= dt * 1000;
-    if (bonusSpawnTimerRef.current <= 0) {
-      const type = pickBonusType();
-      const newObj = createGameObject(type, objectsRef.current);
-      if (newObj) {
-        objectsRef.current = [...objectsRef.current, newObj];
+      const stillVanishing = result.snapshot.objects.some((o) => o.vanishing);
+      if (!stillVanishing) {
+        goalReachedRef.current = false;
+        finishGame(makeResult("win", "bonuses-collected"));
       }
-      const base = Math.max(
-        GAME_CONFIG.bonusSpawnMinMs,
-        GAME_CONFIG.bonusSpawnBaseMs -
-          GAME_CONFIG.bonusSpawnDecayPerSec * elapsedRef.current,
-      );
-      bonusSpawnTimerRef.current = base * randomFactor();
-      bonusSpawnedThisFrame = true;
+      return;
     }
 
-    // Препятствия
-    obstacleSpawnTimerRef.current -= dt * 1000;
-    if (obstacleSpawnTimerRef.current <= 0) {
-      if (bonusSpawnedThisFrame) {
-        obstacleSpawnTimerRef.current = 50 + Math.random() * 100;
+    const result = stepGame({
+      snapshot: game.snapshotRef.current,
+      dt,
+      fieldW: fieldSize.width,
+      fieldH: fieldSize.height,
+      keys: keysRef.current,
+      targetBonuses: settings.targetBonuses,
+    });
+    game.commit(result.snapshot);
+
+    if (result.events.bonusesGoalReached) {
+      goalReachedRef.current = true;
+      return;
+    }
+
+    if (result.events.hitObstacle) {
+      if (result.events.livesLost && result.snapshot.livesLeft <= 0) {
+        startHitPause(() => {
+          finishGame(makeResult("lose", "lives-lost"));
+        });
       } else {
-        const type = pickObstacleType();
-        const newObj = createGameObject(type, objectsRef.current);
-        if (newObj) {
-          objectsRef.current = [...objectsRef.current, newObj];
-        }
-        const base = Math.max(
-          GAME_CONFIG.obstacleSpawnMinMs,
-          GAME_CONFIG.obstacleSpawnBaseMs -
-            GAME_CONFIG.obstacleSpawnDecayPerSec * elapsedRef.current,
-        );
-        obstacleSpawnTimerRef.current = base * randomFactor();
+        startHitPause();
       }
+      game.resetAfterHit();
     }
-
-    setObjects(objectsRef.current);
   });
+
+  const handleManualFinish = () => {
+    setPaused(false);
+    finishGame(makeResult("lose", "time-out"));
+  };
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col p-4 gap-4">
       <Hud
         settings={settings}
-        timerSecondsLeft={timerSecondsLeft}
-        bonusesCollected={bonusesCollected}
-        score={score}
-        livesLeft={livesLeft}
+        timerSecondsLeft={settings.timerSeconds}
+        bonusesCollected={game.bonusesCollected}
+        score={game.score}
+        livesLeft={game.livesLeft}
         onPause={() => setPaused(true)}
       />
 
-      <GameField objects={objects} carX={carX} />
+      <GameField objects={game.objects} carX={game.carX} fieldRef={fieldRef} />
+      {hitEffect && <HitEffect />}
+      {finishOverlay && <FinishOverlay outcome={finishOverlay.outcome} />}
 
       {paused && (
         <Modal title="Пауза">
           <div className="flex flex-col gap-2">
             <Button onClick={() => setPaused(false)}>Продолжить</Button>
-            <Button variant="secondary" onClick={onFinish}>
+            <Button variant="secondary" onClick={handleManualFinish}>
               Завершить игру
             </Button>
           </div>

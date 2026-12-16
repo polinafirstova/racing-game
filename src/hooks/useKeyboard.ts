@@ -1,11 +1,8 @@
+import type { RefObject } from "react";
 import { useEffect, useRef } from "react";
+import type { KeysState } from "../types";
 
-export interface KeysState {
-  left: boolean;
-  right: boolean;
-}
-
-export function useKeyboard(): React.RefObject<KeysState> {
+export function useKeyboard(): RefObject<KeysState> {
   const keysRef = useRef<KeysState>({ left: false, right: false });
 
   useEffect(() => {

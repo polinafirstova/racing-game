@@ -15,22 +15,8 @@ export default function App() {
     setScreen("game");
   };
 
-  const handleFinish = () => {
-    if (!settings) {
-      return;
-    }
-    setResult({
-      outcome: "lose",
-      reason: "time-out",
-      playerName: settings.playerName,
-      score: 0,
-      bonusesCollected: 0,
-      targetBonuses: settings.targetBonuses,
-      stats: {
-        collected: { star: 0, gem: 0, sun: 0 },
-        hit: { rock: 0, fire: 0, tree: 0 },
-      },
-    });
+  const handleFinish = (result: GameResult) => {
+    setResult(result);
     setScreen("end");
   };
 

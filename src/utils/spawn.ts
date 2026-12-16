@@ -7,6 +7,10 @@ export function resetSpawnCounter(): void {
   nextId = 1;
 }
 
+export function isBonusType(type: ObjectType): type is BonusType {
+  return type === "star" || type === "gem" || type === "sun";
+}
+
 export function pickBonusType(): BonusType {
   if (Math.random() < GAME_CONFIG.sunChance) {
     return "sun";
@@ -54,7 +58,7 @@ export function createGameObject(
     return null;
   }
 
-  const kind = ["star", "gem", "sun"].includes(type) ? "bonus" : "obstacle";
+  const kind = isBonusType(type) ? "bonus" : "obstacle";
 
   return {
     id: nextId++,

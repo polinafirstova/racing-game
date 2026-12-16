@@ -11,4 +11,6 @@ export interface GameObject {
   x: number;
   y: number;
   size: number;
+  vanishing?: boolean;
+  vanishProgress?: number;
 }
