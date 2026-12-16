@@ -1,10 +1,12 @@
 export type * from "./loop";
 
 export type {
+  BaseGameObject,
+  BonusGameObject,
   BonusType,
   GameObject,
-  ObjectKind,
   ObjectType,
+  ObstacleGameObject,
   ObstacleType,
 } from "./objects";
 export type * from "./result";

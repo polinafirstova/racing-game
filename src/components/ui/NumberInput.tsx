@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+import type { ClipboardEvent, InputHTMLAttributes, KeyboardEvent } from "react";
 import Input from "./Input";
 
 interface NumberInputProps extends Omit<
@@ -15,7 +15,7 @@ export default function NumberInput({
   onPaste,
   ...rest
 }: NumberInputProps) {
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     const allowedKeys = [
       "Backspace",
       "Delete",
@@ -37,7 +37,7 @@ export default function NumberInput({
     onKeyDown?.(e);
   };
 
-  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+  const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
     const pasted = e.clipboardData.getData("text");
     if (!/^\d+$/.test(pasted)) {
       e.preventDefault();

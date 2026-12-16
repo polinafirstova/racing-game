@@ -6,7 +6,6 @@ export const VALIDATION = {
   livesMax: 99,
   timerMinSeconds: 10,
   timerMaxMinutes: 10,
-  timerMinutesMax: 10,
   timerSecondsMax: 59,
 } as const;
 

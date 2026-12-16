@@ -1,3 +1,4 @@
+import type { FormEvent } from "react";
 import { useState } from "react";
 import { DEFAULTS, VALIDATION } from "../../config/validation";
 import type { GameSettings } from "../../types";
@@ -51,7 +52,7 @@ export default function StartScreen({ onStart }: StartScreenProps) {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     handleStart();
   };
@@ -109,7 +110,7 @@ export default function StartScreen({ onStart }: StartScreenProps) {
               <NumberInput
                 label=""
                 min={0}
-                max={VALIDATION.timerMinutesMax}
+                max={VALIDATION.timerMaxMinutes}
                 value={timerMinutes}
                 onChange={(e) => setTimerMinutes(e.target.value)}
                 className="mt-0"

@@ -16,7 +16,8 @@ export default function HelpPopover() {
     const onPointerDown = (e: MouseEvent) => {
       if (
         containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
+        e.target instanceof Node &&
+        !containerRef.current.contains(e.target)
       ) {
         setPinned(false);
         setOpen(false);

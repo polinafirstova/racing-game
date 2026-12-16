@@ -22,7 +22,7 @@ export default function Button({
       type={type}
       className={[
         "rounded-lg py-2.5 px-4 transition-colors",
-        "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-none",
+        "disabled:opacity-50 disabled:pointer-events-none",
         variantClasses[variant],
         className,
       ].join(" ")}

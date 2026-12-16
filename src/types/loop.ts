@@ -1,4 +1,4 @@
-import type { GameObject, ObstacleType } from "./objects";
+import type { GameObject } from "./objects";
 import type { GameStats } from "./result";
 
 export interface GameSnapshot {
@@ -43,7 +43,6 @@ export interface ObjectsStepResult {
   score: number;
   stats: GameStats;
   hitObstacle: boolean;
-  hitObstacleType: ObstacleType | null;
   bonusesGoalReached: boolean;
 }
 

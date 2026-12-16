@@ -1,12 +1,6 @@
 import { GAME_CONFIG } from "../config/game";
 import { CAR_HITBOX, HITBOX_POLYGONS } from "../config/hitboxes";
-import type {
-  BonusType,
-  GameObject,
-  GameStats,
-  ObjectsStepResult,
-  ObstacleType,
-} from "../types";
+import type { GameObject, GameStats, ObjectsStepResult } from "../types";
 import { polygonsIntersect, transformPolygon } from "../utils/sat";
 
 export function stepObjects(params: {
@@ -38,7 +32,6 @@ export function stepObjects(params: {
   let bonusesGoalReached = false;
   let score = params.score;
   let hitObstacle = false;
-  let hitObstacleType: ObstacleType | null = null;
 
   const stats: GameStats = {
     collected: { ...params.stats.collected },
@@ -57,7 +50,7 @@ export function stepObjects(params: {
         return { ...obj, vanishProgress: progress };
       }
 
-      const moved = { ...obj, y: obj.y + fallSpeed * dt };
+      const moved: GameObject = { ...obj, y: obj.y + fallSpeed * dt };
 
       if (moved.y > 0 && carPoly) {
         const ox = (moved.x / 100) * fieldW;
@@ -73,9 +66,8 @@ export function stepObjects(params: {
 
         if (polygonsIntersect(carPoly, objPoly)) {
           if (moved.kind === "bonus") {
-            const bonusType = moved.type as BonusType;
-            stats.collected[bonusType] += 1;
-            score += GAME_CONFIG.bonusScore[bonusType];
+            stats.collected[moved.type] += 1;
+            score += GAME_CONFIG.bonusScore[moved.type];
             bonusesCollected += 1;
             if (bonusesCollected >= targetBonuses) {
               bonusesGoalReached = true;
@@ -83,8 +75,7 @@ export function stepObjects(params: {
             return { ...moved, vanishing: true, vanishProgress: 0 };
           } else {
             hitObstacle = true;
-            hitObstacleType = moved.type as ObstacleType;
-            stats.hit[moved.type as ObstacleType] += 1;
+            stats.hit[moved.type] += 1;
             if (isTestMode) {
               return { ...moved, vanishing: true, vanishProgress: 0 };
             }
@@ -103,7 +94,6 @@ export function stepObjects(params: {
     score,
     stats,
     hitObstacle,
-    hitObstacleType,
     bonusesGoalReached,
   };
 }

@@ -36,36 +36,38 @@ function isXFree(x: number, existing: GameObject[]): boolean {
   return true;
 }
 
-export function createGameObject(
-  type: ObjectType,
-  existing: GameObject[] = [],
-): GameObject | null {
+function pickX(existing: GameObject[]): number | null {
   const margin = GAME_CONFIG.spawnMarginX;
   const minX = margin;
   const maxX = 100 - margin;
 
-  let x: number | null = null;
-
   for (let attempt = 0; attempt < GAME_CONFIG.spawnAttempts; attempt++) {
     const candidate = minX + Math.random() * (maxX - minX);
     if (isXFree(candidate, existing)) {
-      x = candidate;
-      break;
+      return candidate;
     }
   }
+  return null;
+}
 
+export function createGameObject(
+  type: ObjectType,
+  existing: GameObject[] = [],
+): GameObject | null {
+  const x = pickX(existing);
   if (x === null) {
     return null;
   }
 
-  const kind = isBonusType(type) ? "bonus" : "obstacle";
-
-  return {
+  const base = {
     id: nextId++,
-    type,
-    kind,
     x,
     y: -GAME_CONFIG.objectSize,
     size: GAME_CONFIG.objectSize,
   };
+
+  if (isBonusType(type)) {
+    return { ...base, kind: "bonus", type };
+  }
+  return { ...base, kind: "obstacle", type };
 }

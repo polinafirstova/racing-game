@@ -42,7 +42,7 @@ export function validateTimer(
   const minErr = validateIntInRange(
     minutesRaw,
     0,
-    VALIDATION.timerMinutesMax,
+    VALIDATION.timerMaxMinutes,
     "Минуты",
   );
 
