@@ -1,11 +1,11 @@
 export const GAME_CONFIG = {
   bonusSpawnBaseMs: 1200,
-  bonusSpawnMinMs: 450,
-  bonusSpawnDecayPerSec: 6,
+  bonusSpawnMinMs: 280,
+  bonusSpawnDecayPerSec: 8,
 
-  obstacleSpawnBaseMs: 1800,
-  obstacleSpawnMinMs: 675,
-  obstacleSpawnDecayPerSec: 9,
+  obstacleSpawnBaseMs: 1650,
+  obstacleSpawnMinMs: 420,
+  obstacleSpawnDecayPerSec: 12,
 
   spawnIntervalRandomMin: 0.9,
   spawnIntervalRandomMax: 1.1,
@@ -27,7 +27,7 @@ export const GAME_CONFIG = {
 
   carStartX: 50,
   carSpeedBase: 28,
-  carSpeedGrowth: 0.28,
+  carSpeedGrowth: 0.18,
   carMinX: 6,
   carMaxX: 94,
 

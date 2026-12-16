@@ -14,8 +14,9 @@ import type {
   GameSettings,
 } from "../../types";
 import { resetSpawnCounter } from "../../utils/spawn";
-import FinishOverlay from "../game/FinishOverlay";
+import { isTestMode } from "../../utils/testMode";
 import GameField from "../game/GameField";
+import GameOverlay from "../game/GameOverlay";
 import HitEffect from "../game/HitEffect";
 import Hud from "../game/Hud";
 import Button from "../ui/Button";
@@ -27,7 +28,11 @@ interface GameScreenProps {
 }
 
 export default function GameScreen({ settings, onFinish }: GameScreenProps) {
+  const testMode = isTestMode(settings.playerName);
   const [paused, setPaused] = useState(false);
+  const [intro, setIntro] = useState(testMode);
+  const [hitFlash, setHitFlash] = useState(false);
+  const hitFlashTimerRef = useRef(0);
   const [fieldRef, fieldSize] = useElementSize<HTMLDivElement>();
   const keysRef = useKeyboard();
   const game = useGameState(settings);
@@ -38,6 +43,14 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
   useEffect(() => {
     resetSpawnCounter();
   }, []);
+
+  useEffect(() => {
+    if (!intro) {
+      return;
+    }
+    const t = setTimeout(() => setIntro(false), 1800);
+    return () => clearTimeout(t);
+  }, [intro]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -60,7 +73,7 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
   };
 
   useGameLoop((dt) => {
-    if (paused) {
+    if (paused || intro) {
       return;
     }
     if (stepFinish(dt)) {
@@ -68,6 +81,13 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
     }
     if (stepHitPause(dt)) {
       return;
+    }
+
+    if (hitFlashTimerRef.current > 0) {
+      hitFlashTimerRef.current -= dt * 1000;
+      if (hitFlashTimerRef.current <= 0) {
+        setHitFlash(false);
+      }
     }
 
     if (goalReachedRef.current) {
@@ -78,6 +98,7 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
         fieldH: fieldSize.height,
         keys: { left: false, right: false },
         targetBonuses: settings.targetBonuses,
+        isTestMode: testMode,
       });
       game.commit(result.snapshot);
 
@@ -96,6 +117,7 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
       fieldH: fieldSize.height,
       keys: keysRef.current,
       targetBonuses: settings.targetBonuses,
+      isTestMode: testMode,
     });
     game.commit(result.snapshot);
 
@@ -110,14 +132,18 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
     }
 
     if (result.events.hitObstacle) {
-      if (result.events.livesLost && result.snapshot.livesLeft <= 0) {
+      if (testMode) {
+        setHitFlash(true);
+        hitFlashTimerRef.current = 250;
+      } else if (result.events.livesLost && result.snapshot.livesLeft <= 0) {
         startHitPause(() => {
           finishGame(makeResult("lose", "lives-lost"));
         });
+        game.resetAfterHit();
       } else {
         startHitPause();
+        game.resetAfterHit();
       }
-      game.resetAfterHit();
     }
   });
 
@@ -131,6 +157,7 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
       <Hud
         settings={settings}
         timerSecondsLeft={game.timerSecondsLeft}
+        elapsed={game.elapsed}
         bonusesCollected={game.bonusesCollected}
         score={game.score}
         livesLeft={game.livesLeft}
@@ -139,7 +166,17 @@ export default function GameScreen({ settings, onFinish }: GameScreenProps) {
 
       <GameField objects={game.objects} carX={game.carX} fieldRef={fieldRef} />
       {hitEffect && <HitEffect />}
-      {finishOverlay && <FinishOverlay outcome={finishOverlay.outcome} />}
+      {hitFlash && (
+        <div className="pointer-events-none fixed inset-0 z-20 bg-red-500/20" />
+      )}
+      {intro && (
+        <GameOverlay
+          variant="test-intro"
+          durationMs={1800}
+          onDone={() => setIntro(false)}
+        />
+      )}
+      {finishOverlay && <GameOverlay variant={finishOverlay.outcome} />}
 
       {paused && (
         <Modal title="Пауза">

@@ -34,6 +34,7 @@ export interface StepGameParams {
   fieldH: number;
   keys: KeysState;
   targetBonuses: number;
+  isTestMode: boolean;
 }
 
 export interface ObjectsStepResult {

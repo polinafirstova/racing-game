@@ -11,6 +11,7 @@ export function useGameState(settings: GameSettings) {
   const [timerSecondsLeft, setTimerSecondsLeft] = useState(
     settings.timerSeconds,
   );
+  const [elapsedState, setElapsedState] = useState(0);
 
   const snapshotRef = useRef<GameSnapshot>({
     elapsed: 0,
@@ -37,6 +38,7 @@ export function useGameState(settings: GameSettings) {
     setScore(snap.score);
     setLivesLeft(snap.livesLeft);
     setTimerSecondsLeft(snap.timerSecondsLeft);
+    setElapsedState(snap.elapsed);
   };
 
   const resetAfterHit = () => {
@@ -58,5 +60,6 @@ export function useGameState(settings: GameSettings) {
     score,
     livesLeft,
     timerSecondsLeft,
+    elapsed: elapsedState,
   };
 }

@@ -20,8 +20,10 @@ export function stepObjects(params: {
   score: number;
   stats: GameStats;
   targetBonuses: number;
+  isTestMode: boolean;
 }): ObjectsStepResult {
-  const { dt, fallSpeed, fieldW, fieldH, carX, targetBonuses } = params;
+  const { dt, fallSpeed, fieldW, fieldH, carX, targetBonuses, isTestMode } =
+    params;
 
   const carSizePx = (GAME_CONFIG.carSize / 100) * fieldW;
   const carCenterX = (carX / 100) * fieldW;
@@ -83,6 +85,9 @@ export function stepObjects(params: {
             hitObstacle = true;
             hitObstacleType = moved.type as ObstacleType;
             stats.hit[moved.type as ObstacleType] += 1;
+            if (isTestMode) {
+              return { ...moved, vanishing: true, vanishProgress: 0 };
+            }
             return null;
           }
         }

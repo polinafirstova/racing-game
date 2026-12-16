@@ -1,5 +1,6 @@
 import { SPRITES } from "../../config/sprites";
 import type { GameResult } from "../../types";
+import { isTestMode } from "../../utils/testMode";
 import Button from "../ui/Button";
 import type { StatItem } from "../ui/StatTable";
 import StatTable from "../ui/StatTable";
@@ -17,21 +18,19 @@ const REASON_LABELS: Record<GameResult["reason"], string> = {
 };
 
 export default function EndScreen({ result, onRestart }: EndScreenProps) {
+  const testMode = isTestMode(result.playerName);
   const isWin = result.outcome === "win";
-  const isLose = result.outcome === "lose";
   const isAborted = result.outcome === "aborted";
 
-  const headerText = isWin
-    ? "Победа!"
-    : isLose
-      ? "Поражение"
-      : "Игра завершена";
+  const headerText =
+    testMode || isAborted ? "Игра завершена" : isWin ? "Победа!" : "Поражение";
 
-  const headerClass = isWin
-    ? "text-emerald-400"
-    : isLose
-      ? "text-red-400"
-      : "text-slate-300";
+  const headerClass =
+    testMode || isAborted
+      ? "text-slate-300"
+      : isWin
+        ? "text-emerald-400"
+        : "text-red-400";
 
   const bonusItems: StatItem[] = [
     { iconSrc: SPRITES.star, value: result.stats.collected.star },
@@ -52,16 +51,22 @@ export default function EndScreen({ result, onRestart }: EndScreenProps) {
           <h1 className={["text-3xl font-bold", headerClass].join(" ")}>
             {headerText}
           </h1>
-          {!isAborted && (
+          {!isAborted && !testMode && (
             <p className="text-slate-400 text-sm">
               {REASON_LABELS[result.reason]}
             </p>
+          )}
+          {testMode && (
+            <p className="text-fuchsia-400 text-sm">Тестовый режим</p>
           )}
         </div>
 
         <div className="text-center space-y-1">
           <p className="text-slate-400 text-sm">
-            Игрок: <span className="text-slate-200">{result.playerName}</span>
+            Игрок:{" "}
+            <span className="text-slate-200">
+              {testMode ? "tester" : result.playerName}
+            </span>
           </p>
           <p className="text-slate-400 text-sm">
             Баллы:{" "}
@@ -71,15 +76,21 @@ export default function EndScreen({ result, onRestart }: EndScreenProps) {
           </p>
           <p className="text-slate-400 text-sm">
             Бонусы:{" "}
-            <span
-              className={
-                result.bonusesCollected >= result.targetBonuses
-                  ? "text-emerald-400 font-semibold"
-                  : "text-slate-200 font-semibold"
-              }
-            >
-              {result.bonusesCollected} / {result.targetBonuses}
-            </span>
+            {testMode || isAborted ? (
+              <span className="text-slate-200 font-semibold">
+                {result.bonusesCollected}
+              </span>
+            ) : (
+              <span
+                className={
+                  result.bonusesCollected >= result.targetBonuses
+                    ? "text-emerald-400 font-semibold"
+                    : "text-slate-200 font-semibold"
+                }
+              >
+                {result.bonusesCollected} / {result.targetBonuses}
+              </span>
+            )}
           </p>
         </div>
 

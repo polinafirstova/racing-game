@@ -77,3 +77,15 @@
     opacity: 0;
   }
 }
+
+.overlay-fade-out {
+  animation: overlay-fade-out 400ms ease-out forwards;
+}
+@keyframes overlay-fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

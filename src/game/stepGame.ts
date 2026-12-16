@@ -11,9 +11,12 @@ export function stepGame({
   fieldH,
   keys,
   targetBonuses,
+  isTestMode,
 }: StepGameParams): GameStepResult {
   const elapsed = snapshot.elapsed + dt;
-  const timerSecondsLeft = Math.max(0, snapshot.timerSecondsLeft - dt);
+  const timerSecondsLeft = isTestMode
+    ? snapshot.timerSecondsLeft
+    : Math.max(0, snapshot.timerSecondsLeft - dt);
   const fallSpeed =
     GAME_CONFIG.baseFallSpeed + GAME_CONFIG.fallSpeedGrowth * elapsed;
 
@@ -30,18 +33,20 @@ export function stepGame({
     score: snapshot.score,
     stats: snapshot.stats,
     targetBonuses,
+    isTestMode,
   });
 
   let objects = objectsResult.objects;
   const events: GameStepEvents = {
     hitObstacle: objectsResult.hitObstacle,
-    bonusesGoalReached: objectsResult.bonusesGoalReached,
+    bonusesGoalReached: isTestMode ? false : objectsResult.bonusesGoalReached,
     livesLost: false,
-    timeOut: timerSecondsLeft <= 0,
+    timeOut: isTestMode ? false : timerSecondsLeft <= 0,
   };
 
   let livesLeft = snapshot.livesLeft;
-  if (objectsResult.bonusesGoalReached) {
+
+  if (objectsResult.bonusesGoalReached && !isTestMode) {
     return {
       snapshot: {
         ...snapshot,
@@ -58,7 +63,7 @@ export function stepGame({
     };
   }
 
-  if (objectsResult.hitObstacle) {
+  if (objectsResult.hitObstacle && !isTestMode) {
     livesLeft = snapshot.livesLeft - 1;
     objects = [];
     events.livesLost = true;
